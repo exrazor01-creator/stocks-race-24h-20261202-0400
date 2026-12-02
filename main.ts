@@ -55,7 +55,7 @@
 // sharp peak tuned to one window. The chosen point (240 bars / 100 bps /
 // exit-to-cash, ten $25 scale-in tranches) grades +$6.28 on the dev window,
 // 135 trades, max drawdown 1.08%, fees $2.01; at doubled fees it is still
-// +$4.18. It beats
+// +$4.27. It beats
 // buy-and-hold (+$1.96, 4 trades) in both halves of the window: +$13.26 vs
 // +$12.70 in the up half, -$7.06 vs -$13.38 in the down half. Every one of
 // the kit's baselines loses money on this window (momentum -$36.40,
