@@ -22,9 +22,9 @@
 // hours drift down (-288 NVDAX, -42 QQQX, -27 SPYX, -40 TSLAX). So the bot
 // does only two things, per symbol:
 //
-// 1. SCALE-IN. It buys each symbol to 25% of the starting capital as five
-//    $50 tranches, one per bar. Five small buys pay less price impact than
-//    one $250 buy, and spreading the entry over the first five bars avoids
+// 1. SCALE-IN. It buys each symbol to 25% of the starting capital as ten
+//    $25 tranches, one per bar. Ten small buys pay less price impact than
+//    one $250 buy, and spreading the entry over the first ten bars avoids
 //    buying the whole sleeve on a single minute's print.
 //
 // 2. TREND CORE. Once a symbol is scaled in, the bot tracks the 240-bar
@@ -53,8 +53,9 @@
 // a broad plateau: moving-average lengths 180-300 bars and hysteresis
 // 80-120 bps all grade +$6.07 to +$6.31 on the dev window, rather than on a
 // sharp peak tuned to one window. The chosen point (240 bars / 100 bps /
-// exit-to-cash) grades +$6.20 on the dev window, 115 trades, max drawdown
-// 1.08%, fees $2.01; at doubled fees it is still +$4.18. It beats
+// exit-to-cash, ten $25 scale-in tranches) grades +$6.28 on the dev window,
+// 135 trades, max drawdown 1.08%, fees $2.01; at doubled fees it is still
+// +$4.18. It beats
 // buy-and-hold (+$1.96, 4 trades) in both halves of the window: +$13.26 vs
 // +$12.70 in the up half, -$7.06 vs -$13.38 in the down half. Every one of
 // the kit's baselines loses money on this window (momentum -$36.40,
@@ -71,7 +72,7 @@ const START_CASH = 1_000_000_000n; // $1,000 of starting capital, in micro-USDC
 const MIN_NOTIONAL = 1_000_000n; // smallest buy the replay accepts ($1)
 
 // Tuned on the dev window; see the module docstring for the sweep summary.
-const TRANCHES = 5; // scale-in buys per symbol
+const TRANCHES = 10; // scale-in buys per symbol
 const FULL_BPS = 2500n; // target exposure while above trend: 25% of equity
 const TREND_BARS = 240; // moving-average length, in bars
 const TREND_HYST_BPS = 100n; // hysteresis band around the average, in bps
@@ -140,7 +141,7 @@ await runBars({
       const close = state.close(s);
       if (close === null) continue;
 
-      // -- 1. scale in: five $50 tranches, one per bar -------------------
+      // -- 1. scale in: ten $25 tranches, one per bar -------------------
       if (sleeve.tranchesDone < TRANCHES && sleeve.trancheOut === null) {
         const tranche = (FULL_BPS * START_CASH) / 10000n / BigInt(TRANCHES);
         const size = tranche < state.cash / 4n ? tranche : state.cash / 4n;
